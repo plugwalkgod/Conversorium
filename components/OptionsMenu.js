@@ -76,7 +76,7 @@ export default function OptionsMenu() {
       </button>
 
       {open && (
-        <div role="menu" className="pop absolute right-0 top-full z-40 mt-2 w-72 rounded-2xl border border-white/10 bg-[#110f1a]/95 p-3 shadow-2xl backdrop-blur-xl">
+        <div role="menu" className="pop absolute right-0 top-full z-40 mt-2 w-72 rounded-2xl border border-white/10 bg-[#110f1a] p-3 shadow-2xl shadow-black/60">
           <p className="px-1 text-[11px] font-semibold uppercase tracking-wider text-violet-300">{t('Language', 'Idioma')}</p>
           <div className="mt-2 grid grid-cols-2 gap-2">
             {LANGS.map(l => {
