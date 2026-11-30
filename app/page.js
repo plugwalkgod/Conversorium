@@ -1,19 +1,28 @@
 import ToolCard from '../components/ToolCard';
 import { TOOLS } from '../components/tools';
 import { getConfig } from '../lib/config';
+import { getServerLang } from '../lib/lang-server';
 
 export const dynamic = 'force-dynamic';
 
-const FEATURES = [
-  { t: 'Privado de verdad', d: 'Todo ocurre en tu navegador. Tus archivos nunca se suben a un servidor.' },
-  { t: 'Gratis y sin registro', d: 'Sin cuentas, sin marcas de agua y sin límites artificiales.' },
-  { t: 'Rápido', d: 'Convierte varios archivos a la vez y descárgalos en un clic.' },
-];
+const FEATURES = {
+  en: [
+    { t: 'Actually private', d: 'Everything happens in your browser. Your files are never uploaded to a server.' },
+    { t: 'Free, no sign-up', d: 'No accounts, no watermarks and no artificial limits.' },
+    { t: 'Fast', d: 'Convert several files at once and download them in one click.' },
+  ],
+  es: [
+    { t: 'Privado de verdad', d: 'Todo ocurre en tu navegador. Tus archivos nunca se suben a un servidor.' },
+    { t: 'Gratis y sin registro', d: 'Sin cuentas, sin marcas de agua y sin límites artificiales.' },
+    { t: 'Rápido', d: 'Convierte varios archivos a la vez y descárgalos en un clic.' },
+  ],
+};
 
 export default async function Home() {
-  const cfg = await getConfig();
-  const site = cfg.site;
-  const tools = TOOLS.filter(t => cfg.tools[t.id].visible).map(t => ({ ...t, ...cfg.tools[t.id] }));
+  const [cfg, lang] = await Promise.all([getConfig(), getServerLang()]);
+  const site = { ...cfg.site, ...cfg.site[lang] };
+  const tools = TOOLS.filter(t => cfg.tools[t.id].visible).map(t => ({ ...t, image: cfg.tools[t.id].image, ...cfg.tools[t.id][lang] }));
+  const es = lang === 'es';
   return (
     <main className="relative overflow-hidden">
       <div className="glow pointer-events-none absolute inset-0" />
@@ -31,21 +40,21 @@ export default async function Home() {
           {site.heroText}
         </p>
         <div className="animate-rise mt-8 flex justify-center gap-3 [animation-delay:.24s]">
-          <a href="#herramientas" className="rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-white/90">Empezar</a>
-          <a href="#privacidad" className="rounded-xl border border-white/15 px-5 py-2.5 text-sm font-semibold text-white/80 transition hover:bg-white/5">Cómo funciona</a>
+          <a href="#tools" className="rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-white/90">{es ? 'Empezar' : 'Get started'}</a>
+          <a href="#privacy" className="rounded-xl border border-white/15 px-5 py-2.5 text-sm font-semibold text-white/80 transition hover:bg-white/5">{es ? 'Cómo funciona' : 'How it works'}</a>
         </div>
         {site.heroImage && <img src={site.heroImage} alt="" className="animate-rise mx-auto mt-12 max-h-80 rounded-3xl border border-white/10 object-cover shadow-2xl [animation-delay:.3s]" />}
       </section>
 
-      <section id="herramientas" className="relative mx-auto max-w-6xl scroll-mt-20 px-5 pb-20">
+      <section id="tools" className="relative mx-auto max-w-6xl scroll-mt-20 px-5 pb-20">
         <div className={'grid gap-4 sm:grid-cols-2 ' + (tools.length >= 5 ? 'lg:grid-cols-3' : tools.length === 4 ? 'lg:grid-cols-4' : tools.length === 3 ? 'lg:grid-cols-3' : '')}>
           {tools.map((t, i) => <ToolCard key={t.id} t={t} i={i} />)}
         </div>
       </section>
 
-      {site.showPrivacy && <section id="privacidad" className="relative mx-auto max-w-6xl scroll-mt-20 px-5 pb-24">
+      {site.showPrivacy && <section id="privacy" className="relative mx-auto max-w-6xl scroll-mt-20 px-5 pb-24">
         <div className="grid gap-4 rounded-3xl border border-white/10 bg-white/[.02] p-6 sm:grid-cols-3 sm:p-8">
-          {FEATURES.map(f => (
+          {FEATURES[lang].map(f => (
             <div key={f.t}>
               <h3 className="font-display font-bold">{f.t}</h3>
               <p className="mt-1.5 text-sm text-white/55">{f.d}</p>

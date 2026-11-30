@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """
-Servidor local para Conversorium (yt-dlp + ffmpeg).
+Local server for Conversorium (yt-dlp + ffmpeg).
 
-- Solo escucha en 127.0.0.1 (tu propio ordenador).
-- Sirve index.html en http://localhost:8765
-- Solo acepta peticiones de la propia web (o de index.html abierto como archivo).
+- Listens only on 127.0.0.1 (your own computer).
+- Only accepts requests from the Conversorium website (see ALLOWED_ORIGINS).
 
-Requisitos:  Python 3.8+,  pip install -U yt-dlp,  ffmpeg instalado.
-Uso:         python servidor.py
+Requirements:  Python 3.8+,  pip install -U yt-dlp,  ffmpeg installed.
+Usage:         python server.py
 """
 import atexit
 import json
@@ -37,9 +36,9 @@ TMP = tempfile.mkdtemp(prefix="conversorium_")
 atexit.register(lambda: shutil.rmtree(TMP, ignore_errors=True))
 
 ALLOWED_ORIGINS = {"http://localhost:%d" % PORT, "http://127.0.0.1:%d" % PORT, "null"}
-# Webs publicadas que pueden usar este servidor (añade otras con CONVERSORIUM_ORIGINS=https://a.com,https://b.com)
+# Published sites that may use this server (add more with CONVERSORIUM_ORIGINS=https://a.com,https://b.com)
 ALLOWED_ORIGINS |= {"https://conversorium.vercel.app"}
-# Versiones de prueba de Vercel del propio proyecto (conversorium-xxxx-mbp21.vercel.app)
+# The project's own Vercel preview deployments (conversorium-xxxx-mbp21.vercel.app)
 PREVIEW_ORIGIN = re.compile(r"^https://conversorium(-[a-z0-9-]+)?-mbp21\.vercel\.app$")
 
 
@@ -77,7 +76,7 @@ def find_ytdlp():
 YTDLP, YTDLP_VERSION = find_ytdlp()
 
 
-# ------------------------------------------------------------------ trabajos
+# ------------------------------------------------------------------ jobs
 def new_job(kind):
     now = time.time()
     with JOBS_LOCK:
@@ -163,11 +162,11 @@ def run_download(job, url, mode, quality, fmt):
                     frac = min(1.0, done / size)
                     s = max(stage, 1)
                     job["percent"] = min(95, int(((s - 1) + frac) / max(total, s) * 100))
-                job["message"] = "Descargando…"
+                job["message"] = "Downloading…"
             elif "[download] Destination:" in line:
                 stage += 1
             elif line.startswith(("[Merger]", "[ExtractAudio]", "[VideoConvertor]", "[Fixup")):
-                job["percent"], job["message"] = 96, "Procesando con ffmpeg…"
+                job["percent"], job["message"] = 96, "Processing with ffmpeg…"
         proc.wait()
         if proc.returncode != 0:
             raise RuntimeError(last_error("\n".join(tail)))
@@ -175,21 +174,21 @@ def run_download(job, url, mode, quality, fmt):
         files = [os.path.join(job["dir"], f) for f in os.listdir(job["dir"])
                  if not f.endswith((".part", ".ytdl", ".json", ".temp"))]
         if not files:
-            raise RuntimeError("yt-dlp no generó ningún archivo.")
+            raise RuntimeError("yt-dlp did not produce any file.")
         best = max(files, key=os.path.getsize)
         ext = os.path.splitext(best)[1][1:].lower()
         if mode == "video" and ext != fmt:
-            # la fuente solo tenía un formato distinto al pedido: se convierte con ffmpeg
-            job["percent"], job["message"] = 96, "Convirtiendo a %s…" % fmt.upper()
+            # the source only had a different format than requested: convert it with ffmpeg
+            job["percent"], job["message"] = 96, "Converting to %s…" % fmt.upper()
             out = os.path.splitext(best)[0] + "." + fmt
             r = subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", best]
                                + CONVERT[fmt] + [out], capture_output=True, text=True,
                                encoding="utf-8", errors="replace")
             if r.returncode != 0 or not os.path.exists(out):
-                raise RuntimeError("ffmpeg falló: " + last_error(r.stderr))
+                raise RuntimeError("ffmpeg failed: " + last_error(r.stderr))
             best = out
         job["file"], job["name"] = best, os.path.basename(best)
-        job["percent"], job["message"], job["status"] = 100, "Listo", "done"
+        job["percent"], job["message"], job["status"] = 100, "Done", "done"
     except Exception as e:
         job["status"], job["error"] = "error", str(e)
 
@@ -207,7 +206,7 @@ CONVERT = {
 
 def run_convert(job, src, target, orig_name):
     try:
-        job["status"], job["message"] = "running", "Convirtiendo con ffmpeg…"
+        job["status"], job["message"] = "running", "Converting with ffmpeg…"
         dur = None
         if FFPROBE:
             try:
@@ -232,10 +231,10 @@ def run_convert(job, src, target, orig_name):
                 tail = (tail + [line])[-10:]
         proc.wait()
         if proc.returncode != 0 or not os.path.exists(out):
-            raise RuntimeError("ffmpeg falló: " + (" ".join(tail) or "error desconocido"))
-        base = os.path.splitext(os.path.basename(orig_name))[0] or "archivo"
+            raise RuntimeError("ffmpeg failed: " + (" ".join(tail) or "unknown error"))
+        base = os.path.splitext(os.path.basename(orig_name))[0] or "file"
         job["file"], job["name"] = out, base + "." + target
-        job["percent"], job["message"], job["status"] = 100, "Listo", "done"
+        job["percent"], job["message"], job["status"] = 100, "Done", "done"
     except Exception as e:
         job["status"], job["error"] = "error", str(e)
 
@@ -248,7 +247,7 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-    # --- utilidades
+    # --- helpers
     def origin_ok(self):
         o = self.headers.get("Origin")
         return o is None or allowed_origin(o)
@@ -271,13 +270,13 @@ class Handler(BaseHTTPRequestHandler):
     def read_json(self):
         n = int(self.headers.get("Content-Length") or 0)
         if n > 1_000_000:
-            raise ValueError("Petición demasiado grande")
+            raise ValueError("Request too large")
         return json.loads(self.rfile.read(n) or b"{}")
 
-    # --- métodos
+    # --- methods
     def do_OPTIONS(self):
         if not self.origin_ok():
-            return self.send_json({"error": "Origen no permitido"}, 403)
+            return self.send_json({"error": "Origin not allowed"}, 403)
         self.send_response(204)
         self.cors()
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
@@ -289,7 +288,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if not self.origin_ok():
-            return self.send_json({"error": "Origen no permitido"}, 403)
+            return self.send_json({"error": "Origin not allowed"}, 403)
         path = urlparse(self.path).path
         if path in ("/", "/index.html"):
             f = os.path.join(BASE, "index.html")
@@ -312,14 +311,14 @@ class Handler(BaseHTTPRequestHandler):
         if m:
             job = JOBS.get(m.group(1))
             if not job or job["status"] != "done" or not job["file"]:
-                return self.send_json({"error": "Archivo no disponible"}, 404)
+                return self.send_json({"error": "File not available"}, 404)
             return self.send_file(job)
         self.send_json({"error": "No encontrado"}, 404)
 
     def send_file(self, job):
         f, name = job["file"], job["name"]
         size = os.path.getsize(f)
-        ascii_name = re.sub(r"[^A-Za-z0-9._-]+", "_", name) or "archivo"
+        ascii_name = re.sub(r"[^A-Za-z0-9._-]+", "_", name) or "file"
         self.send_response(200)
         self.send_header("Content-Type", mimetypes.guess_type(name)[0] or "application/octet-stream")
         self.send_header("Content-Length", str(size))
@@ -336,7 +335,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if not self.origin_ok():
-            return self.send_json({"error": "Origen no permitido"}, 403)
+            return self.send_json({"error": "Origin not allowed"}, 403)
         u = urlparse(self.path)
         try:
             if u.path == "/api/info":
@@ -351,7 +350,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def need_ytdlp(self):
         if not YTDLP:
-            self.send_json({"error": "yt-dlp no está instalado. Ejecuta: pip install -U yt-dlp"}, 503)
+            self.send_json({"error": "yt-dlp is not installed. Run: pip install -U yt-dlp"}, 503)
             return False
         return True
 
@@ -360,7 +359,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         url = str(self.read_json().get("url", "")).strip()
         if not re.match(r"^https?://", url, re.I):
-            return self.send_json({"error": "URL no válida"}, 400)
+            return self.send_json({"error": "Invalid URL"}, 400)
         try:
             self.send_json(api_info(url))
         except Exception as e:
@@ -370,34 +369,34 @@ class Handler(BaseHTTPRequestHandler):
         if not self.need_ytdlp():
             return
         if not FFMPEG:
-            return self.send_json({"error": "ffmpeg no está instalado (hace falta para unir y convertir)."}, 503)
+            return self.send_json({"error": "ffmpeg is not installed (it is needed to merge and convert)."}, 503)
         d = self.read_json()
         url = str(d.get("url", "")).strip()
         mode = d.get("mode", "video")
         quality = str(d.get("quality", "best"))
         fmt = d.get("format", "mp4")
         if not re.match(r"^https?://", url, re.I):
-            return self.send_json({"error": "URL no válida"}, 400)
+            return self.send_json({"error": "Invalid URL"}, 400)
         if mode not in ("video", "audio"):
-            return self.send_json({"error": "Modo no válido"}, 400)
+            return self.send_json({"error": "Invalid mode"}, 400)
         if quality != "best" and quality not in ("2160", "1440", "1080", "720", "480", "360", "240"):
-            return self.send_json({"error": "Calidad no válida"}, 400)
+            return self.send_json({"error": "Invalid quality"}, 400)
         if fmt not in (("mp4", "webm") if mode == "video" else ("mp3", "m4a", "wav", "opus")):
-            return self.send_json({"error": "Formato no válido"}, 400)
+            return self.send_json({"error": "Invalid format"}, 400)
         job = new_job("download")
         threading.Thread(target=run_download, args=(job, url, mode, quality, fmt), daemon=True).start()
         self.send_json({"id": job["id"]})
 
     def post_convert(self, q):
         if not FFMPEG:
-            return self.send_json({"error": "ffmpeg no está instalado en el servidor."}, 503)
+            return self.send_json({"error": "ffmpeg is not installed on the server."}, 503)
         target = (q.get("target") or [""])[0]
-        name = unquote((q.get("name") or ["archivo"])[0])
+        name = unquote((q.get("name") or ["file"])[0])
         if target not in CONVERT:
-            return self.send_json({"error": "Formato de destino no válido"}, 400)
+            return self.send_json({"error": "Invalid target format"}, 400)
         n = int(self.headers.get("Content-Length") or 0)
         if n <= 0 or n > MAX_UPLOAD:
-            return self.send_json({"error": "Archivo vacío o demasiado grande"}, 400)
+            return self.send_json({"error": "Empty or too large file"}, 400)
         job = new_job("convert")
         src = os.path.join(job["dir"], "in" + (os.path.splitext(name)[1][:8] or ".bin"))
         with open(src, "wb") as fh:
@@ -418,20 +417,20 @@ class Server(ThreadingHTTPServer):
 
 def main():
     print("=" * 56)
-    print(" Conversorium - servidor local")
+    print(" Conversorium - local server")
     print("=" * 56)
-    print(" yt-dlp : %s" % (YTDLP_VERSION or "NO ENCONTRADO  ->  pip install -U yt-dlp"))
-    print(" ffmpeg : %s" % ("OK" if FFMPEG else "NO ENCONTRADO  ->  instala ffmpeg"))
-    print(" Web    : http://localhost:%d" % PORT)
-    print(" (Ctrl+C para parar)")
+    print(" yt-dlp : %s" % (YTDLP_VERSION or "NOT FOUND  ->  pip install -U yt-dlp"))
+    print(" ffmpeg : %s" % ("OK" if FFMPEG else "NOT FOUND  ->  install ffmpeg"))
+    print(" API    : http://localhost:%d/api/status" % PORT)
+    print(" (Ctrl+C to stop)")
     print("-" * 56)
     try:
         Server((HOST, PORT), Handler).serve_forever()
     except OSError as e:
-        print("No se pudo abrir el puerto %d: %s" % (PORT, e))
-        print("Prueba con otro:  PORT=9000 python servidor.py")
+        print("Could not open port %d: %s" % (PORT, e))
+        print("Try another one:  PORT=9000 python server.py")
     except KeyboardInterrupt:
-        print("\nAdiós.")
+        print("\nBye.")
 
 
 if __name__ == "__main__":

@@ -3,13 +3,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ToolIcon } from '../../components/Icon';
 import { ACCENTS } from '../../components/accents';
+import { useLang } from '../../components/LangProvider';
+import { msg } from '../../lib/i18n';
 
 const A = ACCENTS.bg;
 const PREVIEW_MAX = 1200;
 const DEFAULTS = { method: 'ai', threshold: 50, hardness: 60, shift: 0, feather: 1, bg: 'transparent', color: '#ffffff', key: '#000000', tol: 30, soft: 15 };
-const METHODS = [['ai', 'IA'], ['color', 'Por color'], ['both', 'IA + color']];
+const METHODS = [['ai', { en: 'AI', es: 'IA' }], ['color', { en: 'By color', es: 'Por color' }], ['both', { en: 'AI + color', es: 'IA + color' }]];
 const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-const BGS = [['transparent', 'Transparente'], ['white', 'Blanco'], ['black', 'Negro'], ['color', 'Color']];
+const BGS = [['transparent', { en: 'Transparent', es: 'Transparente' }], ['white', { en: 'White', es: 'Blanco' }], ['black', { en: 'Black', es: 'Negro' }], ['color', { en: 'Color', es: 'Color' }]];
 
 function Slider({ label, value, min, max, step = 1, onChange, unit = '', hint }) {
   const pct = ((value - min) / (max - min)) * 100;
@@ -26,8 +28,8 @@ function Slider({ label, value, min, max, step = 1, onChange, unit = '', hint })
   );
 }
 
-// Aplica los ajustes a la máscara y compone la imagen final en `out`.
-// Máscara por color: transparente lo que se parece al color elegido (distancia en RGB).
+// Applies the settings to the mask and composes the final image into `out`.
+// Color mask: whatever looks like the chosen color becomes transparent (RGB distance).
 function colorMask(src, w, h, o) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0, w, h);
@@ -43,7 +45,7 @@ function colorMask(src, w, h, o) {
 
 function render(out, src, mask, mw, mh, o, scale) {
   const W = out.width, H = out.height;
-  // 1) máscara base según el método, a tamaño de salida
+  // 1) base mask for the chosen method, at output size
   let base = mask, bw = mw, bh = mh;
   if (o.method !== 'ai') {
     const cm = colorMask(src, W, H, o);
@@ -70,7 +72,7 @@ function render(out, src, mask, mw, mh, o, scale) {
   if (spread > 0) sx.filter = 'blur(' + spread + 'px)';
   sx.drawImage(mc, 0, 0, W, H);
   sx.filter = 'none';
-  // 2) curva de umbral y dureza (con desplazamiento del borde)
+  // 2) threshold and hardness curve (with edge shift)
   const t = Math.max(0, Math.min(100, o.threshold - o.shift * 4)) / 100;
   const w = Math.max(0.004, (100 - o.hardness) / 100 * 0.5);
   const lo = t - w, hi = t + w, lut = new Uint8ClampedArray(256);
@@ -78,13 +80,13 @@ function render(out, src, mask, mw, mh, o, scale) {
   const id = sx.getImageData(0, 0, W, H);
   for (let k = 3; k < id.data.length; k += 4) id.data[k] = lut[id.data[k]];
   sx.putImageData(id, 0, 0);
-  // 3) suavizado del borde
+  // 3) edge feathering
   let alpha = sc;
   if (o.feather > 0) {
     const fc = document.createElement('canvas'); fc.width = W; fc.height = H;
     const fx = fc.getContext('2d'); fx.filter = 'blur(' + o.feather * scale + 'px)'; fx.drawImage(sc, 0, 0); alpha = fc;
   }
-  // 4) composición
+  // 4) composition
   const ctx = out.getContext('2d');
   ctx.save(); ctx.clearRect(0, 0, W, H);
   ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(src, 0, 0, W, H);
@@ -98,6 +100,7 @@ function render(out, src, mask, mw, mh, o, scale) {
 }
 
 export default function BgTool() {
+  const { lang, t } = useLang();
   const [file, setFile] = useState(null);
   const [state, setState] = useState('idle');
   const [progress, setProgress] = useState({ p: 0, msg: '' });
@@ -116,7 +119,7 @@ export default function BgTool() {
   const set = (k, v) => setO(x => ({ ...x, [k]: v }));
 
   async function load(f) {
-    if (!f || !/^image\//.test(f.type)) { setError('Elige una imagen (PNG, JPG o WebP).'); return; }
+    if (!f || !/^image\//.test(f.type)) { setError(t('Choose an image (PNG, JPG or WebP).', 'Elige una imagen (PNG, JPG o WebP).')); return; }
     setError(''); setFile(f); setState('working'); setO(DEFAULTS); setPos(50);
     if (origUrl) URL.revokeObjectURL(origUrl);
     setOrigUrl(URL.createObjectURL(f));
@@ -130,7 +133,7 @@ export default function BgTool() {
       setState('ready');
     } catch (err) {
       console.error(err);
-      setError((err && err.message) || 'No se pudo procesar la imagen.');
+      setError((err && err.message) || 'Could not process the image.');
       setState('idle');
     }
   }
@@ -174,7 +177,7 @@ export default function BgTool() {
     const jpg = o.bg !== 'transparent';
     const blob = await new Promise(r => c.toBlob(r, jpg ? 'image/jpeg' : 'image/png', 0.95));
     const e = await import('../../lib/engine');
-    e.downloadBlob(blob, file.name.replace(/\.[^.]+$/, '') + '-sin-fondo.' + (jpg ? 'jpg' : 'png'));
+    e.downloadBlob(blob, file.name.replace(/\.[^.]+$/, '') + t('-no-background.', '-sin-fondo.') + (jpg ? 'jpg' : 'png'));
   }
 
   function reset() { setFile(null); setState('idle'); data.current = null; }
@@ -182,12 +185,12 @@ export default function BgTool() {
   return (
     <main className="relative mx-auto max-w-5xl px-5 pb-20 pt-10">
       <div className={'pointer-events-none absolute inset-x-0 top-0 -z-10 h-80 bg-gradient-to-b opacity-25 blur-3xl ' + A.grad} />
-      <Link href="/" className="text-sm text-white/50 transition hover:text-white">← Todas las herramientas</Link>
+      <Link href="/" className="text-sm text-white/50 transition hover:text-white">← {t('All tools', 'Todas las herramientas')}</Link>
       <div className="mt-6 flex items-center gap-4">
         <ToolIcon id="bg" className="h-14 w-14" />
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Quitar fondo</h1>
-          <p className="mt-1 text-sm text-white/55">Elimina el fondo con IA en tu navegador y ajusta el borde viendo el resultado al momento.</p>
+          <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{t('Remove background', 'Quitar fondo')}</h1>
+          <p className="mt-1 text-sm text-white/55">{t('Remove the background with AI in your browser and fine-tune the edge as you watch.', 'Elimina el fondo con IA en tu navegador y ajusta el borde viendo el resultado al momento.')}</p>
         </div>
       </div>
 
@@ -196,11 +199,11 @@ export default function BgTool() {
           {state === 'working' ? (
             <div className="flex flex-col items-center px-4 py-14 text-center">
               {origUrl && <img src={origUrl} alt="" className="h-28 w-28 rounded-2xl object-cover opacity-70" />}
-              <p className="mt-5 font-semibold">{progress.msg || 'Preparando…'}</p>
+              <p className="mt-5 font-semibold">{msg(progress.msg, lang) || t('Preparing…', 'Preparando…')}</p>
               <div className="mt-3 h-1.5 w-full max-w-sm overflow-hidden rounded-full bg-white/10">
                 <div className={'h-full rounded-full bg-gradient-to-r transition-all ' + A.grad} style={{ width: Math.max(4, progress.p) + '%' }} />
               </div>
-              <p className="mt-3 text-xs text-white/40">La primera vez se descarga el modelo de IA (~45 MB). Después va mucho más rápido.</p>
+              <p className="mt-3 text-xs text-white/40">{t('The first time, the AI model is downloaded (~45 MB). After that it is much faster.', 'La primera vez se descarga el modelo de IA (~45 MB). Después va mucho más rápido.')}</p>
             </div>
           ) : (
             <div role="button" tabIndex={0}
@@ -211,8 +214,8 @@ export default function BgTool() {
               onDrop={e => { e.preventDefault(); setDrag(false); load(e.dataTransfer.files[0]); }}
               className={'flex cursor-pointer flex-col items-center rounded-2xl border-2 border-dashed px-4 py-14 text-center transition ' + (drag ? 'scale-[1.01] bg-white/[.07] ' + A.border : 'border-white/15 hover:bg-white/[.04] ' + A.hoverBorder)}>
               <ToolIcon id="bg" className="h-14 w-14" />
-              <p className="mt-3 font-semibold">Suelta una foto</p>
-              <p className="mt-1 text-xs text-white/45">o haz clic para elegirla · PNG, JPG o WebP · no se sube a ningún sitio</p>
+              <p className="mt-3 font-semibold">{t('Drop a photo', 'Suelta una foto')}</p>
+              <p className="mt-1 text-xs text-white/45">{t('or click to choose it · PNG, JPG or WebP · it is not uploaded anywhere', 'o haz clic para elegirla · PNG, JPG o WebP · no se sube a ningún sitio')}</p>
               <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={e => { load(e.target.files[0]); e.target.value = ''; }} />
             </div>
           )}
@@ -233,57 +236,57 @@ export default function BgTool() {
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6-6 6 6 6" /><path d="m15 6 6 6-6 6" /></svg>
                 </div>
               </div>
-              <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold">Original</span>
-              <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold">Sin fondo</span>
+              <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold">{t('Original', 'Original')}</span>
+              <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold">{t('No background', 'Sin fondo')}</span>
             </div>
-            <p className="mt-2 text-center text-xs text-white/40">{picking ? 'Haz clic en el color del fondo que quieres quitar' : 'Arrastra sobre la imagen para comparar'}</p>
+            <p className="mt-2 text-center text-xs text-white/40">{picking ? t('Click the background color you want to remove', 'Haz clic en el color del fondo que quieres quitar') : t('Drag across the image to compare', 'Arrastra sobre la imagen para comparar')}</p>
           </div>
 
           <div className="space-y-5 rounded-3xl border border-white/10 bg-white/[.03] p-5">
             <div>
-              <span className={'text-[11px] font-semibold uppercase tracking-wider ' + A.text}>Método</span>
+              <span className={'text-[11px] font-semibold uppercase tracking-wider ' + A.text}>{t('Method', 'Método')}</span>
               <div className="mt-2 grid grid-cols-3 gap-1.5">
-                {METHODS.map(([v, l]) => (
+                {METHODS.map(([v, lb]) => { const l = lb[lang]; return (
                   <button key={v} type="button" onClick={() => set('method', v)}
                     className={'truncate rounded-lg border px-1 py-1.5 text-xs transition ' + (o.method === v ? 'border-sky-300 bg-sky-300/15 text-white' : 'border-white/10 text-white/60 hover:border-white/25')}>{l}</button>
-                ))}
+                ); })}
               </div>
-              <span className="mt-1.5 block text-xs text-white/40">{o.method === 'ai' ? 'La IA detecta el sujeto.' : o.method === 'color' ? 'Quita el color que elijas (ideal para fondos lisos).' : 'La IA detecta el sujeto y además quita el color elegido.'}</span>
+              <span className="mt-1.5 block text-xs text-white/40">{o.method === 'ai' ? t('The AI detects the subject.', 'La IA detecta el sujeto.') : o.method === 'color' ? t('Removes the color you pick (ideal for plain backgrounds).', 'Quita el color que elijas (ideal para fondos lisos).') : t('The AI detects the subject and also removes the chosen color.', 'La IA detecta el sujeto y además quita el color elegido.')}</span>
             </div>
             {o.method !== 'ai' && (
               <div className="space-y-4 rounded-2xl border border-white/10 bg-black/20 p-3.5">
                 <div className="flex items-center gap-2">
-                  <input type="color" value={o.key} onChange={e => set('key', e.target.value)} className="h-9 w-11 shrink-0 cursor-pointer rounded-lg border border-white/10 bg-transparent" title="Color a quitar" />
+                  <input type="color" value={o.key} onChange={e => set('key', e.target.value)} className="h-9 w-11 shrink-0 cursor-pointer rounded-lg border border-white/10 bg-transparent" title={t('Color to remove', 'Color a quitar')} />
                   <button type="button" onClick={() => setPicking(p => !p)}
                     className={'flex-1 rounded-lg border px-2 py-2 text-xs font-semibold transition ' + (picking ? 'border-sky-300 bg-sky-300/20 text-white' : 'border-white/15 text-white/75 hover:bg-white/5')}>
-                    {picking ? 'Haz clic en la imagen…' : 'Elegir color de la imagen'}
+                    {picking ? t('Click on the image…', 'Haz clic en la imagen…') : t('Pick a color from the image', 'Elegir color de la imagen')}
                   </button>
                 </div>
-                <Slider label="Tolerancia de color" value={o.tol} min={0} max={100} unit="%" onChange={v => set('tol', v)} hint="Cuánto se puede parecer un color al elegido para quitarlo." />
-                <Slider label="Transición" value={o.soft} min={0} max={60} unit="%" onChange={v => set('soft', v)} hint="Paso gradual entre lo que se quita y lo que se queda." />
+                <Slider label={t('Color tolerance', 'Tolerancia de color')} value={o.tol} min={0} max={100} unit="%" onChange={v => set('tol', v)} hint={t('How similar a color can be to the chosen one and still be removed.', 'Cuánto se puede parecer un color al elegido para quitarlo.')} />
+                <Slider label={t('Transition', 'Transición')} value={o.soft} min={0} max={60} unit="%" onChange={v => set('soft', v)} hint={t('Gradual blend between what is removed and what stays.', 'Paso gradual entre lo que se quita y lo que se queda.')} />
               </div>
             )}
-            {o.method !== 'color' && <Slider label="Umbral de la IA" value={o.threshold} min={5} max={95} onChange={v => set('threshold', v)} hint="Más alto: recorta más, quita restos de fondo." />}
-            <Slider label="Dureza del borde" value={o.hardness} min={0} max={100} unit="%" onChange={v => set('hardness', v)} hint="Más alto: borde más nítido. Más bajo: más natural." />
-            <Slider label="Expandir / contraer" value={o.shift} min={-8} max={8} unit=" px" onChange={v => set('shift', v)} hint="Amplía o encoge el recorte alrededor del sujeto." />
-            <Slider label="Suavizado" value={o.feather} min={0} max={10} step={0.5} unit=" px" onChange={v => set('feather', v)} hint="Difumina el borde para que no se vea recortado." />
+            {o.method !== 'color' && <Slider label={t('AI threshold', 'Umbral de la IA')} value={o.threshold} min={5} max={95} onChange={v => set('threshold', v)} hint={t('Higher: cuts more, removes leftover background.', 'Más alto: recorta más, quita restos de fondo.')} />}
+            <Slider label={t('Edge hardness', 'Dureza del borde')} value={o.hardness} min={0} max={100} unit="%" onChange={v => set('hardness', v)} hint={t('Higher: sharper edge. Lower: more natural.', 'Más alto: borde más nítido. Más bajo: más natural.')} />
+            <Slider label={t('Expand / shrink', 'Expandir / contraer')} value={o.shift} min={-8} max={8} unit=" px" onChange={v => set('shift', v)} hint={t('Grows or shrinks the cutout around the subject.', 'Amplía o encoge el recorte alrededor del sujeto.')} />
+            <Slider label={t('Feather', 'Suavizado')} value={o.feather} min={0} max={10} step={0.5} unit=" px" onChange={v => set('feather', v)} hint={t('Softens the edge so it does not look cut out.', 'Difumina el borde para que no se vea recortado.')} />
             <div>
-              <span className={'text-[11px] font-semibold uppercase tracking-wider ' + A.text}>Fondo</span>
+              <span className={'text-[11px] font-semibold uppercase tracking-wider ' + A.text}>{t('Background', 'Fondo')}</span>
               <div className="mt-2 grid grid-cols-2 gap-1.5">
-                {BGS.map(([v, l]) => (
+                {BGS.map(([v, lb]) => { const l = lb[lang]; return (
                   <button key={v} type="button" onClick={() => set('bg', v)}
                     className={'rounded-lg border px-1 py-1.5 text-xs transition ' + (o.bg === v ? 'border-sky-300 bg-sky-300/15 text-white' : 'border-white/10 text-white/60 hover:border-white/25')}>{l}</button>
-                ))}
+                ); })}
               </div>
               {o.bg === 'color' && <input type="color" value={o.color} onChange={e => set('color', e.target.value)} className="mt-2 h-9 w-full cursor-pointer rounded-lg border border-white/10 bg-transparent" />}
             </div>
             <div className="flex flex-col gap-2 border-t border-white/10 pt-4">
               <button type="button" onClick={download} className={'rounded-xl bg-gradient-to-r py-2.5 text-sm font-semibold text-black ' + A.grad}>
-                Descargar {o.bg === 'transparent' ? 'PNG' : 'JPG'} · {dims.w}×{dims.h}
+                {t('Download', 'Descargar')} {o.bg === 'transparent' ? 'PNG' : 'JPG'} · {dims.w}×{dims.h}
               </button>
               <div className="flex gap-2">
-                <button type="button" onClick={() => setO(DEFAULTS)} className="flex-1 rounded-xl border border-white/15 py-2 text-sm text-white/75 hover:bg-white/5">Restablecer</button>
-                <button type="button" onClick={reset} className="flex-1 rounded-xl border border-white/15 py-2 text-sm text-white/75 hover:bg-white/5">Otra imagen</button>
+                <button type="button" onClick={() => setO(DEFAULTS)} className="flex-1 rounded-xl border border-white/15 py-2 text-sm text-white/75 hover:bg-white/5">{t('Reset', 'Restablecer')}</button>
+                <button type="button" onClick={reset} className="flex-1 rounded-xl border border-white/15 py-2 text-sm text-white/75 hover:bg-white/5">{t('Another image', 'Otra imagen')}</button>
               </div>
             </div>
           </div>

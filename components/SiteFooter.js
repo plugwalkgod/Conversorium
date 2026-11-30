@@ -1,10 +1,11 @@
 import { getConfig } from '../lib/config';
+import { getServerLang } from '../lib/lang-server';
 
 export default async function SiteFooter() {
-  const cfg = await getConfig();
+  const [cfg, lang] = await Promise.all([getConfig(), getServerLang()]);
   return (
     <footer className="border-t border-white/5 py-8 text-center text-xs text-white/35">
-      {cfg.site.footer}
+      {cfg.site[lang].footer}
       {' · '}
       <a href="https://github.com/plugwalkgod/Conversorium" target="_blank" rel="noopener noreferrer"
         className="inline-flex items-center gap-1 align-[-2px] text-white/55 underline-offset-2 transition hover:text-white hover:underline">

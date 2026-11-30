@@ -3,11 +3,13 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ToolIcon } from './Icon';
 import { SwapArrows } from './ToolShell';
+import { useLang } from './LangProvider';
 
 export default function ToolCard({ t, i }) {
+  const { t: tx } = useLang();
   const [rev, setRev] = useState(0);
   const flipped = rev % 2 === 1;
-  const href = t.modes ? t.href + '?modo=' + t.modes[flipped ? 1 : 0] : t.href;
+  const href = t.modes ? t.href + '?mode=' + t.modes[flipped ? 1 : 0] : t.href;
   const swap = e => { e.preventDefault(); e.stopPropagation(); setRev(r => r + 1); };
   const [a, b] = t.pair ? (flipped ? [t.pair[1], t.pair[0]] : t.pair) : [];
   return (
@@ -20,7 +22,7 @@ export default function ToolCard({ t, i }) {
       {t.pair ? (
         <h2 className="font-display mt-5 flex items-center justify-center gap-2 text-lg font-bold">
           <span key={'a' + rev} className="animate-rise">{a}</span>
-          <button type="button" onClick={swap} title="Cambiar el sentido"
+          <button type="button" onClick={swap} title={tx('Switch direction', 'Cambiar el sentido')}
             className={'grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br text-black shadow-md transition hover:scale-110 active:scale-95 ' + t.color}>
             <SwapArrows spin={rev} className="h-4 w-4" />
           </button>
@@ -30,7 +32,7 @@ export default function ToolCard({ t, i }) {
         <h2 className="font-display mt-5 text-lg font-bold">{t.title}</h2>
       )}
       <p className="mt-2 text-sm leading-relaxed text-white/55">{t.pair ? (flipped ? t.descRev || t.desc : t.desc) : t.desc}</p>
-      <span className="mt-5 text-sm font-semibold text-white/80 transition group-hover:text-white">Abrir →</span>
+      <span className="mt-5 text-sm font-semibold text-white/80 transition group-hover:text-white">{tx('Open', 'Abrir')} →</span>
     </Link>
   );
 }

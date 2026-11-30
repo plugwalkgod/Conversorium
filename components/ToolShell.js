@@ -1,7 +1,9 @@
 'use client';
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ToolIcon } from './Icon';
+import { useLang } from './LangProvider';
+import { deepL, msg } from '../lib/i18n';
 
 const fmt = b => (b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1) + ' MB');
 let uid = 0;
@@ -27,7 +29,7 @@ function Select({ value, onChange, options, accent }) {
   );
 }
 
-function Fields({ fields, opts, setOpt, accent }) {
+function Fields({ fields, opts, setOpt, accent, t }) {
   const visible = fields.filter(f => !f.when || f.when(opts));
   const boxes = visible.filter(f => f.type !== 'check');
   const checks = visible.filter(f => f.type === 'check');
@@ -43,10 +45,10 @@ function Fields({ fields, opts, setOpt, accent }) {
               {f.type === 'file' && (
                 <span className="flex items-center gap-2">
                   <span className="relative flex-1 cursor-pointer truncate rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white/70 hover:border-white/25">
-                    {opts[f.key] ? opts[f.key].name : (f.ph || 'Elegir…')}
+                    {opts[f.key] ? opts[f.key].name : (f.ph || t('Choose…', 'Elegir…'))}
                     <input type="file" accept={f.accept} className="absolute inset-0 cursor-pointer opacity-0" onChange={e => { setOpt(f.key, e.target.files[0] || null); e.target.value = ''; }} />
                   </span>
-                  {opts[f.key] && <button type="button" onClick={() => setOpt(f.key, null)} className="rounded-lg px-2 py-1 text-xs text-white/50 hover:text-white">Quitar</button>}
+                  {opts[f.key] && <button type="button" onClick={() => setOpt(f.key, null)} className="rounded-lg px-2 py-1 text-xs text-white/50 hover:text-white">{t('Remove', 'Quitar')}</button>}
                 </span>
               )}
               {f.hint && <span className="mt-1 block text-xs text-white/40">{f.hint}</span>}
@@ -74,7 +76,8 @@ export default function ToolShell({ id, accent, modes, packAction }) {
   const [mi, setMi] = useState(0);
   const [spin, setSpin] = useState(0);
   const [fade, setFade] = useState(false);
-  const mode = modes[mi];
+  const { lang, t } = useLang();
+  const mode = useMemo(() => deepL(modes[mi], lang), [modes, mi, lang]);
   const [optsBy, setOptsBy] = useState(() => modes.map(m => ({ ...m.defaults })));
   const opts = optsBy[mi];
   const setOpt = (k, v) => setOptsBy(all => all.map((o, i) => (i === mi ? { ...o, [k]: v } : o)));
@@ -86,7 +89,8 @@ export default function ToolShell({ id, accent, modes, packAction }) {
   const items = queues.current[mi];
 
   useEffect(() => {
-    const m = new URLSearchParams(window.location.search).get('modo');
+    const q = new URLSearchParams(window.location.search);
+    const m = q.get('mode') || q.get('modo');
     const k = modes.findIndex(x => x.key === m);
     if (k > 0) { setMi(k); setSpin(k); }
   }, [modes]);
@@ -97,7 +101,7 @@ export default function ToolShell({ id, accent, modes, packAction }) {
     setTimeout(() => {
       setMi(i => {
         const n = (i + 1) % modes.length;
-        const u = new URL(window.location.href); u.searchParams.set('modo', modes[n].key); window.history.replaceState(null, '', u);
+        const u = new URL(window.location.href); u.searchParams.delete('modo'); u.searchParams.set('mode', modes[n].key); window.history.replaceState(null, '', u);
         return n;
       });
       setFade(false);
@@ -106,7 +110,7 @@ export default function ToolShell({ id, accent, modes, packAction }) {
   function add(files) {
     const all = Array.from(files || []);
     const ok = all.filter(f => mode.test(f));
-    if (ok.length < all.length && typeof window !== 'undefined') import('../lib/engine').then(e => e.toast('Algunos archivos no son del tipo correcto y se han ignorado.'));
+    if (ok.length < all.length && typeof window !== 'undefined') import('../lib/engine').then(e => e.toast(t('Some files are not the right type and were skipped.', 'Algunos archivos no son del tipo correcto y se han ignorado.')));
     ok.forEach(file => {
       const it = { id: ++uid, file, status: 'pending', progress: 0, msg: '' };
       if (mode.thumb && /^image\//.test(file.type)) it.thumb = URL.createObjectURL(file);
@@ -122,7 +126,7 @@ export default function ToolShell({ id, accent, modes, packAction }) {
     const set = (it, p) => { Object.assign(it, p); bump(); };
     if (mode.batch && mode.useBatch && mode.useBatch(o) && pend.length > 1) {
       const lead = pend[0];
-      pend.forEach(i => set(i, { status: 'working', msg: 'Esperando…', progress: 0 }));
+      pend.forEach(i => set(i, { status: 'working', msg: 'Waiting…', progress: 0 }));
       try {
         const r = await mode.batch(pend, o, (p, msg) => set(lead, { progress: p, msg }));
         pend.forEach((i, k) => set(i, k ? { status: 'done', merged: true } : { status: 'done', result: r }));
@@ -131,13 +135,13 @@ export default function ToolShell({ id, accent, modes, packAction }) {
       }
     } else {
       for (const it of pend) {
-        set(it, { status: 'working', progress: 0, msg: 'Preparando…' });
+        set(it, { status: 'working', progress: 0, msg: 'Preparing…' });
         try {
           const r = await mode.run(it.file, o, (p, msg) => set(it, { progress: p, msg }), it);
           set(it, { status: 'done', result: r });
         } catch (e) {
           console.error(e);
-          set(it, { status: 'error', msg: (e && e.message) || 'Error al convertir' });
+          set(it, { status: 'error', msg: (e && e.message) || 'Error converting' });
         }
       }
     }
@@ -145,7 +149,7 @@ export default function ToolShell({ id, accent, modes, packAction }) {
   }
   const results = items.filter(i => i.status === 'done' && i.result).map(i => i.result);
   async function dl(r) { (await import('../lib/engine')).downloadBlob(r.blob, r.name); }
-  async function zipAll() { const e = await import('../lib/engine'); e.downloadBlob(await e.zipResults(results), 'conversiones.zip'); }
+  async function zipAll() { const e = await import('../lib/engine'); e.downloadBlob(await e.zipResults(results), t('conversions.zip', 'conversiones.zip')); }
   function clear() {
     queues.current[mi] = items.filter(i => { const keep = i.status === 'pending' || i.status === 'working'; if (!keep && i.thumb) URL.revokeObjectURL(i.thumb); return keep; });
     bump();
@@ -155,7 +159,7 @@ export default function ToolShell({ id, accent, modes, packAction }) {
   return (
     <main className="relative mx-auto max-w-3xl px-5 pb-20 pt-10">
       <div className={'pointer-events-none absolute inset-x-0 top-0 -z-10 h-80 bg-gradient-to-b opacity-25 blur-3xl ' + accent.grad} />
-      <Link href="/" className="text-sm text-white/50 transition hover:text-white">← Todas las herramientas</Link>
+      <Link href="/" className="text-sm text-white/50 transition hover:text-white">← {t('All tools', 'Todas las herramientas')}</Link>
 
       <div className="mt-6 flex items-center gap-4">
         <ToolIcon id={id} className="h-14 w-14" />
@@ -163,7 +167,7 @@ export default function ToolShell({ id, accent, modes, packAction }) {
           {modes.length > 1 ? (
             <h1 className="font-display flex flex-wrap items-center gap-2.5 text-2xl font-bold tracking-tight sm:text-3xl">
               <span className={'transition-all duration-200 ' + (fade ? 'translate-y-1 opacity-0' : 'opacity-100')}>{mode.from}</span>
-              <button type="button" onClick={swap} disabled={busy} title="Cambiar el sentido de la conversión"
+              <button type="button" onClick={swap} disabled={busy} title={t('Switch conversion direction', 'Cambiar el sentido de la conversión')}
                 className={'grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br text-black shadow-lg transition hover:scale-110 active:scale-95 disabled:opacity-50 ' + accent.grad}>
                 <SwapArrows spin={spin} className="h-[18px] w-[18px]" />
               </button>
@@ -177,7 +181,7 @@ export default function ToolShell({ id, accent, modes, packAction }) {
       </div>
 
       <div className={'mt-6 rounded-3xl border border-white/10 bg-white/[.03] p-5 transition-opacity duration-200 sm:p-6 ' + (fade ? 'opacity-40' : 'opacity-100')}>
-        {mode.fields.length > 0 && <Fields fields={mode.fields} opts={opts} setOpt={setOpt} accent={accent} />}
+        {mode.fields.length > 0 && <Fields fields={mode.fields} opts={opts} setOpt={setOpt} accent={accent} t={t} />}
 
         <div role="button" tabIndex={0}
           onClick={() => input.current && input.current.click()}
@@ -189,7 +193,7 @@ export default function ToolShell({ id, accent, modes, packAction }) {
             (drag ? 'scale-[1.01] bg-white/[.07] ' + accent.border : 'border-white/15 hover:bg-white/[.04] ' + accent.hoverBorder)}>
           <ToolIcon id={id} className="h-12 w-12" />
           <p className="mt-3 font-semibold">{mode.drop}</p>
-          <p className="mt-1 text-xs text-white/45">o haz clic para elegirlos · puedes seleccionar varios</p>
+          <p className="mt-1 text-xs text-white/45">{t('or click to choose them · you can select several', 'o haz clic para elegirlos · puedes seleccionar varios')}</p>
           <input ref={input} type="file" accept={mode.accept} multiple hidden onChange={e => { add(e.target.files); e.target.value = ''; }} />
         </div>
 
@@ -206,7 +210,7 @@ export default function ToolShell({ id, accent, modes, packAction }) {
                     <div className="text-xs text-white/45">{fmt(it.file.size)}{it.cuts && it.cuts.length ? ' · ' + it.cuts.length + ' corte(s)' : ''}</div>
                   </div>
                   <span className={'max-w-[45%] truncate text-right text-xs ' + ({ pending: 'text-white/45', working: accent.text, done: 'text-emerald-300', error: 'text-rose-300' })[it.status]}>
-                    {({ pending: 'En cola', working: it.msg || 'Procesando…', done: 'Listo', error: 'Error' })[it.status]}
+                    {({ pending: t('Queued', 'En cola'), working: msg(it.msg, lang) || t('Processing…', 'Procesando…'), done: t('Done', 'Listo'), error: 'Error' })[it.status]}
                   </span>
                   {it.status !== 'working' && <button type="button" onClick={() => remove(it)} className="rounded-lg px-1.5 text-white/35 hover:text-white" title="Quitar">✕</button>}
                 </div>
@@ -216,14 +220,14 @@ export default function ToolShell({ id, accent, modes, packAction }) {
                     <div className={'h-full rounded-full bg-gradient-to-r transition-all ' + accent.grad} style={{ width: it.progress + '%' }} />
                   </div>
                 )}
-                {it.status === 'error' && <p className="mt-2 text-xs text-rose-300">{it.msg}</p>}
-                {it.status === 'done' && it.merged && <p className="mt-2 text-xs text-white/50">Incluido en el archivo unido (descárgalo desde el primero).</p>}
+                {it.status === 'error' && <p className="mt-2 text-xs text-rose-300">{msg(it.msg, lang)}</p>}
+                {it.status === 'done' && it.merged && <p className="mt-2 text-xs text-white/50">{t('Included in the merged file (download it from the first one).', 'Incluido en el archivo unido (descárgalo desde el primero).')}</p>}
                 {it.status === 'done' && it.result && (
                   <div className="mt-2.5 flex flex-wrap items-center gap-2">
                     <button type="button" onClick={() => dl(it.result)} className={'rounded-xl bg-gradient-to-r px-3.5 py-1.5 text-sm font-semibold text-black ' + accent.grad}>
-                      Descargar {it.result.name.split('.').pop().toUpperCase()} · {fmt(it.result.blob.size)}
+                      {t('Download', 'Descargar')} {it.result.name.split('.').pop().toUpperCase()} · {fmt(it.result.blob.size)}
                     </button>
-                    {it.result.warn && <span className="rounded-md bg-amber-400/15 px-2 py-0.5 text-xs text-amber-200">supera 100 KB: WhatsApp podría rechazarlo</span>}
+                    {it.result.warn && <span className="rounded-md bg-amber-400/15 px-2 py-0.5 text-xs text-amber-200">{t('over 100 KB: WhatsApp might reject it', 'supera 100 KB: WhatsApp podría rechazarlo')}</span>}
                   </div>
                 )}
               </li>
@@ -232,12 +236,12 @@ export default function ToolShell({ id, accent, modes, packAction }) {
         )}
 
         <div className="mt-5 flex flex-wrap justify-end gap-2">
-          {results.length > 1 && <button type="button" onClick={zipAll} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-white/80 hover:bg-white/5">Descargar todo (.zip)</button>}
-          {packAction && results.length > 0 && <button type="button" onClick={() => packAction(results, opts)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-white/80 hover:bg-white/5">Descargar pack de WhatsApp</button>}
-          {items.some(i => i.status === 'done' || i.status === 'error') && <button type="button" onClick={clear} className="rounded-xl px-4 py-2 text-sm text-white/60 hover:bg-white/5">Limpiar</button>}
+          {results.length > 1 && <button type="button" onClick={zipAll} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-white/80 hover:bg-white/5">{t('Download all (.zip)', 'Descargar todo (.zip)')}</button>}
+          {packAction && results.length > 0 && <button type="button" onClick={() => packAction(results, opts)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-white/80 hover:bg-white/5">{t('Download WhatsApp pack', 'Descargar pack de WhatsApp')}</button>}
+          {items.some(i => i.status === 'done' || i.status === 'error') && <button type="button" onClick={clear} className="rounded-xl px-4 py-2 text-sm text-white/60 hover:bg-white/5">{t('Clear', 'Limpiar')}</button>}
           <button type="button" disabled={!items.some(i => i.status === 'pending') || busy} onClick={runAll}
             className="rounded-xl bg-white px-5 py-2 text-sm font-semibold text-black transition enabled:hover:bg-white/90 disabled:opacity-40">
-            {busy ? 'Convirtiendo…' : 'Convertir todo'}
+            {busy ? t('Converting…', 'Convirtiendo…') : t('Convert all', 'Convertir todo')}
           </button>
         </div>
       </div>
