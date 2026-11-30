@@ -3,14 +3,14 @@
 </p>
 
 <p align="center">
-  <a href="https://conversorium.vercel.app"><b>Abrir Conversorium →</b></a>
+  <a href="https://conversorium.vercel.app"><b>Open Conversorium →</b></a>
 </p>
 
-Conversorium es una web para convertir y editar archivos: libros, documentos, imágenes, audio, vídeo y stickers.
+Conversorium is a website for converting and editing files: books, documents, images, audio, video and stickers. It is available in English and Spanish.
 
-Todo el trabajo lo hace tu navegador. Los archivos no se suben a ningún servidor, así que puedes usarla con documentos privados. No hace falta registrarse, no hay marcas de agua y no hay límite de archivos.
+All the work happens in your browser. Files are never uploaded to a server, so you can use it with private documents. There is no sign-up, no watermark and no limit on the number of files.
 
-Lo mejor es probarla con un archivo tuyo.
+The best way to judge it is to try it with one of your own files.
 
 ---
 
@@ -18,10 +18,10 @@ Lo mejor es probarla con un archivo tuyo.
 
 ### EPUB ⇄ PDF
 
-- **EPUB → PDF.** Mantiene la portada, el título, el autor, los capítulos, las listas, las citas y las imágenes (JPG, PNG y WebP). Puedes elegir el tamaño de página (A4, A5 o Carta) y el de la letra. Admite varios libros a la vez.
-- **PDF → EPUB.** Extrae el texto, detecta los títulos y crea un libro con capítulos e índice, listo para un lector electrónico.
+- **EPUB → PDF.** Keeps the cover, title, author, chapters, lists, quotes and images (JPG, PNG and WebP). You can choose the page size (A4, A5 or Letter) and the font size. Several books can be converted at once.
+- **PDF → EPUB.** Extracts the text, detects the headings and builds a book with chapters and a table of contents, ready for an e-reader.
 
-Los PDF escaneados (fotos de páginas) no tienen texto que extraer.
+Scanned PDFs (photos of pages) have no text to extract.
 
 ---
 
@@ -29,10 +29,10 @@ Los PDF escaneados (fotos de páginas) no tienen texto que extraer.
 
 ### PDF ⇄ Word
 
-- **PDF → Word (.docx).** Convierte el texto en un documento editable, con estilos de título y párrafos, y respeta los saltos de página si lo pides.
-- **Word → PDF.** Convierte archivos .docx con títulos, listas, citas e imágenes, y numera las páginas.
+- **PDF → Word (.docx).** Turns the text into an editable document, with heading styles and paragraphs, and keeps the page breaks if you ask it to.
+- **Word → PDF.** Converts .docx files with headings, lists, quotes and images, and numbers the pages.
 
-Se conserva el contenido y la estructura; el diseño exacto (columnas o fuentes concretas) puede variar.
+Content and structure are kept; the exact layout (columns or specific fonts) may change.
 
 ---
 
@@ -40,70 +40,71 @@ Se conserva el contenido y la estructura; el diseño exacto (columnas o fuentes 
 
 ### WebP ⇄ PNG, JPG
 
-- **WebP → PNG o JPG**, y los **WebP animados → vídeo**.
-- **PNG o JPG → WebP**, con cuatro niveles de calidad para ganar espacio sin perder nitidez.
+- **WebP → PNG or JPG**, and **animated WebP → video**.
+- **PNG or JPG → WebP**, with four quality levels to save space without losing sharpness.
 
 ---
 
-<img src="docs/banners/audio-video.svg" alt="Audio y vídeo" width="100%">
+<img src="docs/banners/audio-video.svg" alt="Audio & video" width="100%">
 
-### Audio y vídeo
+### Audio & video
 
-- Extrae el audio de un vídeo en **MP3** (128, 192 o 320 kbps) o **WAV**.
-- **Editor de audio** con la onda a la vista. Seleccionas un trozo arrastrando, ajustas los bordes con tiradores y lo quitas; el resto se une solo. Las zonas eliminadas quedan marcadas y puedes recuperarlas.
-- Fundido de entrada y de salida, y opción de **unir varios audios** en uno.
-- Convierte vídeo a **MP4** (H.264 y AAC) con ffmpeg, sin esperar a que el vídeo se reproduzca entero.
-
----
-
-<img src="docs/banners/quitar-fondo.svg" alt="Quitar fondo" width="100%">
-
-### Quitar fondo
-
-- Quita el fondo de una foto con IA, ejecutada en tu propio navegador.
-- **Comparador**: arrastras una línea sobre la imagen para ver el antes y el después.
-- **Ajustes al momento**: umbral, dureza del borde, expandir o contraer, y suavizado.
-- **Por color**: eliges el color del fondo con un cuentagotas (por ejemplo, el negro de una foto nocturna) y ajustas la tolerancia. Se puede combinar con la IA.
-- Descarga en PNG transparente, o con fondo blanco, negro o del color que elijas, a la resolución original.
-
-La primera vez se descarga el modelo (unos 45 MB). Después funciona sin esperas.
+- Extract the audio of a video as **MP3** (128, 192 or 320 kbps) or **WAV**.
+- **Audio editor** with the waveform in view. Drag to select a section, adjust its edges with handles and remove it; the rest is joined automatically. Removed sections stay marked and can be restored.
+- Fade in and fade out, and an option to **merge several audio files** into one.
+- Convert video to **MP4** (H.264 and AAC) with ffmpeg, without waiting for the whole video to play.
 
 ---
 
-<img src="docs/banners/stickers.svg" alt="Stickers de WhatsApp" width="100%">
+<img src="docs/banners/remove-background.svg" alt="Remove background" width="100%">
 
-### Stickers de WhatsApp
+### Remove background
 
-- Convierte imágenes en stickers de **512 × 512** y menos de **100 KB**, el formato que pide WhatsApp.
-- Opciones: quitar el fondo, ajuste (entera o rellenar), forma (original, redondeada o círculo) y contorno blanco.
-- Descarga los stickers sueltos o en un **pack .zip** de hasta 30, con icono, nombre y autor.
+- Removes the background of a photo with AI that runs in your own browser.
+- **Before / after slider**: drag a line across the image to compare.
+- **Live adjustments**: threshold, edge hardness, expand or shrink, and feathering.
+- **By color**: pick the background color with an eyedropper (for example, the black of a night photo) and set the tolerance. It can be combined with the AI.
+- Download as a transparent PNG, or with a white, black or custom background, at the original resolution.
+
+The first time, the model is downloaded (about 45 MB). After that it runs without waiting.
 
 ---
 
-<img src="docs/banners/descargar-url.svg" alt="Descargar desde URL" width="100%">
+<img src="docs/banners/stickers.svg" alt="WhatsApp stickers" width="100%">
 
-### Descargar desde URL (opcional)
+### WhatsApp stickers
 
-Descarga vídeo o audio de YouTube y otras webs con [yt-dlp](https://github.com/yt-dlp/yt-dlp). No puede funcionar dentro de un navegador, así que usa un pequeño servidor que se ejecuta en tu ordenador (`servidor.py`). En la web pública está desactivada por defecto.
+- Turns images into **512 × 512** stickers under **100 KB**, the format WhatsApp requires.
+- Options: remove the background, fit (whole image or fill), shape (original, rounded or circle) and white outline.
+- Download the stickers one by one or as a **.zip pack** of up to 30, with icon, name and author.
+
+---
+
+<img src="docs/banners/download-url.svg" alt="Download from URL" width="100%">
+
+### Download from URL (optional)
+
+Downloads video or audio from YouTube and other sites with [yt-dlp](https://github.com/yt-dlp/yt-dlp). yt-dlp cannot run inside a browser, so this tool uses a small server that runs on your computer (`server.py`). It is disabled by default on the public site.
 
 ```bash
-# Requisitos: Python 3, ffmpeg y yt-dlp
+# Requirements: Python 3, ffmpeg and yt-dlp
 pip install -U yt-dlp
-python servidor.py
+python server.py
 ```
 
-Descarga solo contenido tuyo, de licencia libre o con permiso, y respeta las condiciones de cada sitio.
+Only download your own content, free content or content you have permission for, and respect each site's terms.
 
 ---
 
-## Cómo está hecho
+## How it is built
 
-- [Next.js](https://nextjs.org) y [Tailwind CSS](https://tailwindcss.com), publicado en [Vercel](https://vercel.com).
-- Conversiones en el navegador con [JSZip](https://stuk.github.io/jszip/), [jsPDF](https://github.com/parallax/jsPDF), [pdf.js](https://mozilla.github.io/pdf.js/), [mammoth.js](https://github.com/mwilliamson/mammoth.js), [lamejs](https://github.com/zhuker/lamejs) y [ffmpeg.wasm](https://ffmpegwasm.netlify.app).
-- Quitafondos con [Transformers.js](https://huggingface.co/docs/transformers.js) y el modelo [RMBG-1.4](https://huggingface.co/briaai/RMBG-1.4).
-- Panel de administración protegido con contraseña, con los ajustes guardados en Vercel Blob. Desde él se pueden mostrar u ocultar herramientas y cambiar textos e imágenes de la portada.
+- [Next.js](https://nextjs.org) and [Tailwind CSS](https://tailwindcss.com), deployed on [Vercel](https://vercel.com).
+- In-browser conversions with [JSZip](https://stuk.github.io/jszip/), [jsPDF](https://github.com/parallax/jsPDF), [pdf.js](https://mozilla.github.io/pdf.js/), [mammoth.js](https://github.com/mwilliamson/mammoth.js), [lamejs](https://github.com/zhuker/lamejs) and [ffmpeg.wasm](https://ffmpegwasm.netlify.app).
+- Background removal with [Transformers.js](https://huggingface.co/docs/transformers.js) and the [RMBG-1.4](https://huggingface.co/briaai/RMBG-1.4) model.
+- English and Spanish interface. The language is chosen from the options menu and remembered in a cookie.
+- Password-protected admin panel, with the settings stored in Vercel Blob. From there you can show or hide tools and change the texts (in both languages) and images of the home page.
 
-### Ejecutarlo en tu ordenador
+### Run it on your computer
 
 ```bash
 git clone https://github.com/plugwalkgod/Conversorium.git
@@ -112,10 +113,10 @@ npm install
 npm run dev
 ```
 
-Para usar el panel de administración, define las variables `ADMIN_PASSWORD` y `BLOB_READ_WRITE_TOKEN`. Las herramientas de conversión funcionan sin ellas.
+To use the admin panel, set the `ADMIN_PASSWORD` and `BLOB_READ_WRITE_TOKEN` environment variables. The conversion tools work without them.
 
-## Licencia
+## License
 
-El código de Conversorium está publicado con la [licencia MIT](LICENSE): puedes usarlo, modificarlo y distribuirlo libremente, también en proyectos comerciales, siempre que mantengas el aviso de copyright.
+Conversorium's code is released under the [MIT License](LICENSE): you can use, modify and distribute it freely, including in commercial projects, as long as you keep the copyright notice.
 
-Las librerías y modelos que se cargan desde fuera tienen sus propias licencias. En concreto, el modelo **RMBG-1.4** solo permite el uso gratuito sin fines comerciales. Si quieres usar el quitafondos con fines comerciales, cámbialo por un modelo con licencia abierta o consigue una licencia de [BRIA AI](https://bria.ai).
+The libraries and models loaded from external sources have their own licenses. In particular, the **RMBG-1.4** model only allows free non-commercial use. To use background removal commercially, replace it with an openly licensed model or obtain a license from [BRIA AI](https://bria.ai).

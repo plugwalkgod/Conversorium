@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Descargar desde URL">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Download from URL">
 <defs>
 <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fda4af"/><stop offset="1" stop-color="#e11d48"/></linearGradient>
 <radialGradient id="glow" cx=".78" cy=".3" r=".6"><stop offset="0" stop-color="#e11d48" stop-opacity=".38"/><stop offset="1" stop-color="#e11d48" stop-opacity="0"/></radialGradient>
@@ -18,9 +18,9 @@
 <rect width="1200" height="320" fill="#0b0a12"/><rect width="1200" height="320" fill="url(#grid)"/>
 <rect width="1200" height="320" fill="url(#glow)"/><rect width="1200" height="320" fill="url(#glow2)"/>
 <rect x=".5" y=".5" width="1199" height="319" rx="27.5" fill="none" stroke="rgba(255,255,255,.1)"/>
-<text x="72" y="140" class="t">Descargar desde URL</text>
-<text x="72" y="186" class="s">Vídeo o audio con yt-dlp, usando tu propio ordenador.</text>
-<g><rect x="72" y="236" width="92" height="34" rx="17" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.14)"/><text x="118" y="258" text-anchor="middle" class="chip">Opcional</text></g><g><rect x="173.6" y="236" width="147" height="34" rx="17" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.14)"/><text x="247" y="258" text-anchor="middle" class="chip">Servidor local</text></g>
+<text x="72" y="140" class="t">Download from URL</text>
+<text x="72" y="186" class="s">Video or audio with yt-dlp, using your own computer.</text>
+<g><rect x="72" y="236" width="92" height="34" rx="17" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.14)"/><text x="118" y="258" text-anchor="middle" class="chip">Optional</text></g><g><rect x="173.6" y="236" width="128" height="34" rx="17" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.14)"/><text x="238" y="258" text-anchor="middle" class="chip">Local server</text></g>
 <rect x="830" y="196" width="240" height="18" rx="9" fill="rgba(255,255,255,.12)"/><rect x="830" y="196" width="160" height="18" rx="9" fill="url(#acc)"/><g class="dl"><svg x="900" y="60" width="110" height="110" viewBox="0 0 64 64" ><defs><linearGradient id="url-gu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fda4af"/><stop offset="1" stop-color="#e11d48"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#url-gu)"/><rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"/><path d="M32 14v22" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M22 28l10 10 10-10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="16" y="44" width="32" height="6" rx="3" fill="#ffe4e6"/></svg></g>
 </g>
 </svg>
