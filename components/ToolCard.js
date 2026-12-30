@@ -12,8 +12,10 @@ export default function ToolCard({ t, i }) {
   const href = t.modes ? t.href + '?mode=' + t.modes[flipped ? 1 : 0] : t.href;
   const swap = e => { e.preventDefault(); e.stopPropagation(); setRev(r => r + 1); };
   const [a, b] = t.pair ? (flipped ? [t.pair[1], t.pair[0]] : t.pair) : [];
+  // Pages with their own security headers need a full page load for them to apply
+  const Tag = t.fullLoad ? 'a' : Link;
   return (
-    <Link href={href} style={{ animationDelay: 0.3 + i * 0.07 + 's' }}
+    <Tag href={href} style={{ animationDelay: 0.3 + i * 0.07 + 's' }}
       className="animate-rise group relative flex flex-col items-center rounded-3xl border border-white/10 bg-white/[.03] p-6 text-center transition duration-300 hover:-translate-y-1 hover:border-white/20 hover:bg-white/[.06]">
       <div className={'pointer-events-none absolute inset-x-8 -top-px h-px bg-gradient-to-r opacity-0 transition group-hover:opacity-100 ' + t.color} />
       {t.image
@@ -33,6 +35,6 @@ export default function ToolCard({ t, i }) {
       )}
       <p className="mt-2 text-sm leading-relaxed text-white/55">{t.pair ? (flipped ? t.descRev || t.desc : t.desc) : t.desc}</p>
       <span className="mt-5 text-sm font-semibold text-white/80 transition group-hover:text-white">{tx('Open', 'Abrir')} →</span>
-    </Link>
+    </Tag>
   );
 }

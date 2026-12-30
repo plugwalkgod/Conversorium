@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Subtitles">
+<defs>
+<linearGradient id="acc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#99f6e4"/><stop offset="1" stop-color="#0d9488"/></linearGradient>
+<radialGradient id="glow" cx=".78" cy=".3" r=".6"><stop offset="0" stop-color="#0d9488" stop-opacity=".38"/><stop offset="1" stop-color="#0d9488" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow2" cx=".1" cy="1" r=".55"><stop offset="0" stop-color="#99f6e4" stop-opacity=".18"/><stop offset="1" stop-color="#99f6e4" stop-opacity="0"/></radialGradient>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgba(255,255,255,.04)"/></pattern>
+<clipPath id="card"><rect width="1200" height="320" rx="28"/></clipPath>
+</defs>
+<style>
+.t{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;font-weight:800;font-size:46px;fill:#fff;letter-spacing:-1px}
+.s{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;font-size:21px;fill:rgba(255,255,255,.62)}
+.chip{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;fill:rgba(255,255,255,.78)}
+.lbl{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;font-weight:800;fill:#fff}
+.w{animation:w 3s steps(1) infinite}
+@keyframes w{0%,33%{fill:#facc15}34%,100%{fill:#fff}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<g clip-path="url(#card)">
+<rect width="1200" height="320" fill="#0b0a12"/><rect width="1200" height="320" fill="url(#grid)"/>
+<rect width="1200" height="320" fill="url(#glow)"/><rect width="1200" height="320" fill="url(#glow2)"/>
+<rect x=".5" y=".5" width="1199" height="319" rx="27.5" fill="none" stroke="rgba(255,255,255,.1)"/>
+<text x="72" y="140" class="t">Subtitles</text>
+<text x="72" y="186" class="s">Transcribe with AI and caption your videos, all on your device.</text>
+<g><rect x="72" y="236" width="126" height="34" rx="17" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.14)"/><text x="135" y="258" text-anchor="middle" class="chip">12 templates</text></g><g><rect x="208" y="236" width="134" height="34" rx="17" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.14)"/><text x="275" y="258" text-anchor="middle" class="chip">SRT, VTT, TXT</text></g><g><rect x="352" y="236" width="146" height="34" rx="17" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.14)"/><text x="425" y="258" text-anchor="middle" class="chip">Captioned video</text></g>
+<rect x="800" y="56" width="320" height="208" rx="20" fill="#134e4a" stroke="rgba(255,255,255,.18)"/><circle cx="960" cy="128" r="30" fill="rgba(255,255,255,.14)"/><path d="M951 112v32l26-16z" fill="#fff"/><text x="862" y="226" text-anchor="middle" class="lbl w" font-size="28" stroke="#000" stroke-width="6" paint-order="stroke" style="animation-delay:0s">YOUR</text><text x="958" y="226" text-anchor="middle" class="lbl w" font-size="28" stroke="#000" stroke-width="6" paint-order="stroke" style="animation-delay:1s">WORDS</text><text x="1054" y="226" text-anchor="middle" class="lbl w" font-size="28" stroke="#000" stroke-width="6" paint-order="stroke" style="animation-delay:2s">LIVE</text>
+</g>
+</svg>

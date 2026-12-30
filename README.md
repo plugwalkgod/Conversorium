@@ -56,6 +56,19 @@ Content and structure are kept; the exact layout (columns or specific fonts) may
 
 ---
 
+<img src="docs/banners/subtitles.svg" alt="Subtitles" width="100%">
+
+### Subtitles
+
+- **Transcription** of audio and video with Whisper, in 20 languages, with automatic language detection and optional translation to English.
+- **12 caption templates** (karaoke, highlighted word, one word at a time, news…), with adjustable size, position, colors and words per block.
+- **Editor** to correct the text and the timing, and to split, join or delete lines. An existing .srt or .vtt can be imported.
+- Export as **SRT**, **VTT**, **TXT** or as a **video with the captions burned in**. Audio files become a vertical, square or horizontal video.
+
+The first time, the chosen model is downloaded (up to several hundred MB). Noisy recordings need a review of the text.
+
+---
+
 <img src="docs/banners/remove-background.svg" alt="Remove background" width="100%">
 
 ### Remove background
@@ -100,6 +113,7 @@ Only download your own content, free content or content you have permission for,
 
 - [Next.js](https://nextjs.org) and [Tailwind CSS](https://tailwindcss.com), deployed on [Vercel](https://vercel.com).
 - In-browser conversions with [JSZip](https://stuk.github.io/jszip/), [jsPDF](https://github.com/parallax/jsPDF), [pdf.js](https://mozilla.github.io/pdf.js/), [mammoth.js](https://github.com/mwilliamson/mammoth.js), [lamejs](https://github.com/zhuker/lamejs) and [ffmpeg.wasm](https://ffmpegwasm.netlify.app).
+- Transcription with [Whisper](https://github.com/openai/whisper) through Transformers.js, and video export with [Mediabunny](https://mediabunny.dev).
 - Background removal with [Transformers.js](https://huggingface.co/docs/transformers.js) and the [RMBG-1.4](https://huggingface.co/briaai/RMBG-1.4) model.
 - English and Spanish interface. The language is chosen from the options menu and remembered in a cookie.
 - Password-protected admin panel, with the settings stored in Vercel Blob. From there you can show or hide tools and change the texts (in both languages) and images of the home page.

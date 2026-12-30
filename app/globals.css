@@ -26,3 +26,29 @@ body { background: #0b0a12; color: #fff; }
 .cv-range { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 9999px; background: linear-gradient(90deg, #7dd3fc, #6366f1) 0 0 / var(--p) 100% no-repeat, rgba(255,255,255,.12); cursor: pointer; }
 .cv-range::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 9999px; background: #fff; border: 3px solid #6366f1; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
 .cv-range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 9999px; background: #fff; border: 3px solid #6366f1; }
+
+/* Subtitles */
+.subs .stage { position:relative; margin:1rem auto 0; background:#000; border-radius:1rem; overflow:hidden; cursor:pointer; }
+.subs .stage video { display:block; width:100%; height:100%; object-fit:contain; }
+.subs .stage canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.subs .tpl { border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04); border-radius:.9rem; padding:.35rem; cursor:pointer; color:#fff; font-size:.75rem; font-weight:600; transition:border-color .2s, background .2s; }
+.subs .tpl canvas { display:block; width:100%; aspect-ratio:16/10; border-radius:.6rem; margin-bottom:.35rem; }
+.subs .tpl:hover { background:rgba(255,255,255,.1); }
+.subs .tpl.on { border-color:var(--a); box-shadow:0 0 0 2px var(--a); }
+.subs .cue { display:grid; grid-template-columns:4.6rem 1fr auto; gap:.5rem; align-items:center; padding:.4rem; border-radius:.7rem; border:1px solid transparent; }
+.subs .cue.now { background:rgba(255,255,255,.08); border-color:var(--a); }
+.subs .cue input { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); border-radius:.5rem; color:#fff; padding:.35rem .5rem; font-size:.85rem; width:100%; outline:none; }
+.subs .cue input:focus { border-color:var(--a); }
+.subs .cue .tm { font-family:ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size:.7rem; padding:.2rem .35rem; }
+.subs .cue button { color:rgba(255,255,255,.5); padding:.3rem .45rem; border-radius:.5rem; background:none; border:0; cursor:pointer; }
+.subs .cue button:hover { color:#fff; background:rgba(255,255,255,.12); }
+.subs input[type=range] { accent-color:var(--a); }
+.subs input[type=color] { width:2.6rem; height:2.2rem; padding:0; border:0; background:none; cursor:pointer; }
+.subs .btn { background-image: linear-gradient(90deg, #99f6e4, #14b8a6); }
+.subs .btn-sm { padding: .4rem .8rem; font-size: .75rem; }
+.subs select.sel option { background: #151515; color: #fff; }
+.subs input[type=checkbox] { accent-color: var(--a); width: 1rem; height: 1rem; }
+.subs .dz { display: block; text-align: center; cursor: pointer; border: 2px dashed rgba(255,255,255,.15); border-radius: 1rem; padding: 2.4rem 1rem; transition: background .2s, border-color .2s; }
+.subs .dz:hover, .subs .dz.drag { border-color: var(--a); background: rgba(255,255,255,.05); }
+.subs .bar { height: 6px; border-radius: 9999px; background: rgba(255,255,255,.1); overflow: hidden; }
+.subs .bar > i { display: block; height: 100%; border-radius: 9999px; background-image: linear-gradient(90deg, #99f6e4, #14b8a6); transition: width .25s; }
